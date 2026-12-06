@@ -1,0 +1,32 @@
+
+name: Blog CI
+on:
+  push:
+    branches: [main]
+
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobranie kodu
+        uses: actions/checkout@v4
+      - name: Instalacja
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: pliku .env
+        run: |
+          echo "DB_NAME=blog" > .env
+          echo "DB_USER=postgres" >> .env
+          echo "DB_PASSWORD=test123" >> .env
+      - name: Instalacja bibliotek
+        run: pip install -r backend/requirements.txt
+      - name: testy
+        run: python -m unittest discover -s tests
+      - name: Docker Compose
+        run: docker compose config
+      - name: Budowanie backendu
+        run: docker compose build backend

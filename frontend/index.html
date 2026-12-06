@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Tablica ogłoszeń</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 750px;
+            margin: 30px auto;
+            padding: 0 15px;
+        }
+
+        input, textarea {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 10px;
+            margin: 7px 0;
+        }
+
+        button {
+            padding: 9px 14px;
+            cursor: pointer;
+        }
+
+        form, .post {
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .post button {
+            float: right;
+        }
+
+        #source {
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+
+
+    <!-- Dodawanie ogloszen -->
+    <form id="form">
+
+        <h3>Dodaj ogłoszenie</h3>
+
+        <input id="title"
+               placeholder="Tytuł"
+               required>
+
+        <textarea id="content"
+                  placeholder="Treść ogłoszenia"
+                  required></textarea>
+
+        <button type="submit">Dodaj</button>
+
+    </form>
+
+
+
+    <section>
+
+        <h3>Wyszukaj ogłoszenie</h3>
+
+        <input id="search"
+               placeholder="Wpisz szukaną frazę">
+
+        <button type="button" onclick="searchPosts()">
+            Szukaj
+        </button>
+
+        <button type="button" onclick="loadPosts()">
+            Wyczyść
+        </button>
+
+    </section>
+
+
+    <p id="message"></p>
+    <p id="source"></p>
+
+    <div id="posts"></div>
+
+
+    <script>
+
+        function showPosts(posts) {
+
+            const list = document.getElementById("posts");
+
+            list.replaceChildren();
+
+            posts.forEach(post => {
+
+                const item = document.createElement("section");
+                item.className = "post";
+
+                const title = document.createElement("h3");
+                title.textContent = post.title;
+
+                const content = document.createElement("p");
+                content.textContent = post.content;
+
+                const remove = document.createElement("button");
+                remove.textContent = "Usuń";
+
+                remove.onclick = async () => {
+
+                    const response = await fetch(
+                        "/api/posts/" + post.id,
+                        { method: "DELETE" }
+                    );
+
+                    const result = await response.json();
+
+                    document.getElementById("message").textContent =
+                        result.message || result.error;
+
+                    loadPosts();
+                };
+
+                item.append(remove, title, content);
+
+                list.append(item);
+            });
+        }
+
+
+        async function loadPosts() {
+
+            const response = await fetch("/api/posts");
+
+            const data = await response.json();
+
+            document.getElementById("source").textContent =
+                "Dane pobrano z: " + data.source;
+
+            showPosts(data.posts);
+        }
+
+
+
+        async function searchPosts() {
+
+            const query = document.getElementById("search").value;
+
+            const response = await fetch(
+                "/api/search?q=" + encodeURIComponent(query)
+            );
+
+            const data = await response.json();
+
+            document.getElementById("source").textContent =
+                "Wyniki wyszukiwania: " + data.posts.length;
+
+            showPosts(data.posts);
+        }
+
+
+
+        document.getElementById("form").onsubmit =
+            async event => {
+
+                event.preventDefault();
+
+                const response = await fetch("/api/posts", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        title: document.getElementById("title").value,
+                        content: document.getElementById("content").value
+                    })
+
+                });
+
+                const result = await response.json();
+
+                document.getElementById("message").textContent =
+                    result.message || result.error;
+
+                if (response.ok) {
+
+                    event.target.reset();
+
+                    loadPosts();
+                }
+            };
+
+
+        loadPosts().catch(() => {
+
+            document.getElementById("message").textContent =
+                "Nie udalo sie polaczyc z API.";
+
+        });
+
+    </script>
+
+</body>
+</html>
