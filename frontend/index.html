@@ -46,23 +46,15 @@
 
 <body>
 
-
-
-    <!-- Dodawanie ogloszen -->
     <form id="form">
-
         <h3>Dodaj ogłoszenie</h3>
-
         <input id="title"
                placeholder="Tytuł"
                required>
-
         <textarea id="content"
                   placeholder="Treść ogłoszenia"
                   required></textarea>
-
         <button type="submit">Dodaj</button>
-
     </form>
 
 
@@ -70,14 +62,11 @@
     <section>
 
         <h3>Wyszukaj ogłoszenie</h3>
-
         <input id="search"
                placeholder="Wpisz szukaną frazę">
-
         <button type="button" onclick="searchPosts()">
             Szukaj
         </button>
-
         <button type="button" onclick="loadPosts()">
             Wyczyść
         </button>
@@ -92,15 +81,10 @@
 
 
     <script>
-
         function showPosts(posts) {
-
             const list = document.getElementById("posts");
-
             list.replaceChildren();
-
             posts.forEach(post => {
-
                 const item = document.createElement("section");
                 item.className = "post";
 
@@ -122,8 +106,7 @@
 
                     const result = await response.json();
 
-                    document.getElementById("message").textContent =
-                        result.message || result.error;
+                    document.getElementById("message").textContent =result.message || result.error;
 
                     loadPosts();
                 };
@@ -138,11 +121,8 @@
         async function loadPosts() {
 
             const response = await fetch("/api/posts");
-
             const data = await response.json();
-
-            document.getElementById("source").textContent =
-                "Dane pobrano z: " + data.source;
+            document.getElementById("source").textContent ="Dane pobrano z: " + data.source;
 
             showPosts(data.posts);
         }
@@ -152,13 +132,10 @@
         async function searchPosts() {
 
             const query = document.getElementById("search").value;
-
             const response = await fetch(
                 "/api/search?q=" + encodeURIComponent(query)
             );
-
             const data = await response.json();
-
             document.getElementById("source").textContent =
                 "Wyniki wyszukiwania: " + data.posts.length;
 
@@ -171,11 +148,8 @@
             async event => {
 
                 event.preventDefault();
-
                 const response = await fetch("/api/posts", {
-
                     method: "POST",
-
                     headers: {
                         "Content-Type": "application/json"
                     },
@@ -188,21 +162,16 @@
                 });
 
                 const result = await response.json();
-
                 document.getElementById("message").textContent =
                     result.message || result.error;
-
-                if (response.ok) {
-
+                if(response.ok) {
                     event.target.reset();
-
                     loadPosts();
                 }
             };
 
 
         loadPosts().catch(() => {
-
             document.getElementById("message").textContent =
                 "Nie udalo sie polaczyc z API.";
 

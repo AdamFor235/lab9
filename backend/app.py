@@ -7,8 +7,6 @@ import psycopg2
 import redis
 
 app = Flask(__name__)
-
-# Monitoring Prometheus
 metrics = PrometheusMetrics(app)
 
 
@@ -32,7 +30,6 @@ def cache():
 def get_posts_from_db():
     conn = db()
     cur = conn.cursor()
-
     cur.execute("SELECT id, title, content FROM posts ORDER BY id DESC")
 
     result = [
